@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, abort, request
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 import os
@@ -12,9 +12,10 @@ migrate = Migrate()
 ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
 
 
-def create_app(test_config=None):
+def create_app(test_config=None, *, same_origin=False):
     # Use only the monorepo's file. The dev launcher and hosted settings take precedence.
-    load_dotenv(ROOT_ENV, override=False, interpolate=False)
+    if not same_origin:
+        load_dotenv(ROOT_ENV, override=False, interpolate=False)
     app = Flask(__name__)
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
@@ -30,6 +31,10 @@ def create_app(test_config=None):
     if database_url.startswith("postgres://"):
         database_url = database_url.replace("postgres://", "postgresql://", 1)
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+    if same_origin:
+        app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+            "pool_pre_ping": True, "hide_parameters": True,
+        }
 
     # Import models here for Alembic setup. Why is Fountain greyed out???
     from app.models.fountain import Fountain
@@ -44,7 +49,21 @@ def create_app(test_config=None):
     from .places import places
     app.register_blueprint(places)
 
-    CORS(app)
-    app.config['CORS_HEADERS'] = 'Content-Type'
+    if same_origin:
+        # Only the three endpoints used by the UI belong on the hosted domain.
+        @app.before_request
+        def check_access():
+            if request.path not in {"/fountains", "/places/autocomplete", "/places/reverse"}:
+                abort(404)
+            if request.origin and request.origin != f"https://{request.host}":
+                abort(403)
+
+        @app.after_request
+        def private_response(response):
+            response.headers["Cache-Control"] = "private, no-store"
+            return response
+    else:
+        CORS(app)
+        app.config['CORS_HEADERS'] = 'Content-Type'
 
     return app

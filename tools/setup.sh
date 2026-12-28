@@ -10,5 +10,5 @@ fi
 if [ ! -x .venv/bin/python ]; then
   python3.11 -m venv .venv
 fi
-.venv/bin/python -m pip install -r water_witch_back/requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 yarn --cwd water_witch_front install --frozen-lockfile

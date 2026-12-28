@@ -15,7 +15,7 @@ def check_origin():
     allowed = {"https://water-witch.vercel.app", "http://localhost:3000",
                "http://127.0.0.1:3000", os.getenv("FRONTEND_ORIGIN")}
     origin = request.headers.get("Origin")
-    if origin and origin not in allowed:
+    if origin and origin != f"https://{request.host}" and origin not in allowed:
         return {"details": "Origin not allowed"}, 403
 
 

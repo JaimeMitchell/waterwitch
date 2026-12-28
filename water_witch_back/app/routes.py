@@ -19,7 +19,7 @@ def validate_model(cls, model_id):
     except:
         # If the model id is not a valid integer, return a 400 error
         abort(make_response({"details": "Invalid Data"}, 400))
-    model = cls.query.get(model_id)
+    model = db.session.get(cls, model_id)
 
     if not model:
         # If the model with the given id is not found, return a 404 error

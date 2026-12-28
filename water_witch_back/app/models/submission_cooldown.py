@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 from math import asin, cos, radians, sin, sqrt
+from sqlalchemy import text
 
 from app import db
 
@@ -30,7 +31,7 @@ class SubmissionCooldown(db.Model):
         # The lock is released with the fountain transaction. SQLite serializes
         # writers at the DELETE below.
         if db.engine.dialect.name == "postgresql":
-            db.session.execute("LOCK TABLE submission_cooldowns IN EXCLUSIVE MODE")
+            db.session.execute(text("LOCK TABLE submission_cooldowns IN EXCLUSIVE MODE"))
 
         now = datetime.utcnow()
         cls.query.filter(cls.expires_at <= now).delete(synchronize_session=False)

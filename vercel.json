@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "yarn --cwd water_witch_front install --frozen-lockfile --non-interactive",
+  "buildCommand": "npm run build",
+  "outputDirectory": "water_witch_front/build",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "water_witch_back/app/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/fountains", "destination": "/api/index" },
+    { "source": "/places/autocomplete", "destination": "/api/index" },
+    { "source": "/places/reverse", "destination": "/api/index" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

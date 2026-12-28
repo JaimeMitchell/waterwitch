@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import App from './App';
-import { markerColors, markerFor } from './markerTypes';
+import { markerColors, markerFor, pinOffsets } from './markerTypes';
 import { markerTitle, resolveTypedAddress, toPlace } from './places';
 
 jest.mock('axios', () => ({ get: jest.fn(), post: jest.fn() }));
@@ -38,6 +38,10 @@ const click = (text) => fireEvent.click(screen.getByText(text));
 const locationField = () => screen.getByLabelText(/Location Name or Street Address/);
 const chooseType = (label) => {
   fireEvent.click(screen.getByRole('combobox', { name: 'What kind of water stop?' }));
+  fireEvent.click(screen.getByRole('option', { name: label }));
+};
+const chooseBorough = (label) => {
+  fireEvent.click(screen.getByRole('combobox', { name: 'Borough' }));
   fireEvent.click(screen.getByRole('option', { name: label }));
 };
 const change = (field, value) => fireEvent.change(screen.getByLabelText(field), { target: { value } });
@@ -144,7 +148,7 @@ test('the form requires a specific water type and uses the map colors and order'
 test('name suggestions, precise pin and submission preserve the form and active filters', async () => {
   render(<App />);
   click('Filters');
-  change('Borough', 'Queens');
+  chooseBorough('Queens');
   click('Add Location');
   change(/Location Name/, 'Grand Central');
   fireEvent.click(await screen.findByRole('option', { name: /Grand Central/ }));
@@ -264,7 +268,7 @@ test('the Water type menu is the color key and only clusters have numbers', asyn
 test('the colored filter keeps API type names and the current borough when selecting and clearing', async () => {
   render(<App />);
   click('Filters');
-  change('Borough', 'Queens');
+  chooseBorough('Queens');
   const filter = screen.getByRole('combobox', { name: 'Water type' });
   fireEvent.click(filter);
   fireEvent.click(screen.getByRole('option', { name: 'Non-Profit Hose Bib' }));
@@ -281,6 +285,52 @@ test('the colored filter keeps API type names and the current borough when selec
   expect(filter).toHaveTextContent('All types');
 });
 
+
+test('Borough shares the Water type menu and supports keyboard selection and clearing', async () => {
+  render(<App />);
+  click('Filters');
+  const borough = screen.getByRole('combobox', { name: 'Borough' });
+  fireEvent.click(borough);
+  const menu = await screen.findByRole('listbox', { name: 'Borough' });
+  expect(menu.id).toBe(borough.getAttribute('aria-controls'));
+  expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+    'All boroughs', 'Manhattan', 'Brooklyn', 'Bronx', 'Queens', 'Staten Island',
+  ]);
+  fireEvent.keyDown(borough, { key: 'End' });
+  fireEvent.keyDown(borough, { key: 'Enter' });
+  expect(borough).toHaveTextContent('Staten Island');
+  expect(axios.get).toHaveBeenLastCalledWith(expect.stringMatching(/borough=Staten Island$/));
+  chooseBorough('All boroughs');
+  await waitFor(() => expect(axios.get).toHaveBeenLastCalledWith(expect.stringMatching(/fountains$/)));
+});
+
+test('full-zoom pin spacing handles identical coordinates and leaves distant stops alone', () => {
+  const offsets = pinOffsets([
+    { id: 1, x: 80, y: 50 }, { id: 2, x: 80, y: 50 },
+    { id: 3, x: 80, y: 120 }, { id: 4, x: 150, y: 50 },
+  ]);
+  expect([...offsets.keys()].sort()).toEqual([1, 2]);
+  expect(offsets.get(1)).toBe(-20);
+  expect(offsets.get(2)).toBe(20);
+  expect(markerFor('Bottle', offsets.get(1)).options.iconAnchor).toEqual([35, 41]);
+  expect(markerFor('Bottle', offsets.get(2)).options.popupAnchor).toEqual([20, -34]);
+  expect(markerFor('Bottle').options.iconAnchor).toEqual([15, 41]);
+});
+
+test('the emblem is below the form and cancelling a full-screen pin preserves the draft', async () => {
+  render(<App />);
+  click('Add Location');
+  const card = (await screen.findByLabelText(/Location Name or Street Address/)).closest('.water-form-card');
+  expect(card.querySelector('header img')).toBeNull();
+  expect(card.nextElementSibling).toHaveClass('water-form-emblem');
+  change(/Location Name/, 'Side entrance');
+  click('Drop a precise pin');
+  expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
+  act(() => mockPinEvents.click({ latlng: { wrap: () => ({ lat: 40.7, lng: -74 }) } }));
+  click('Cancel');
+  expect(locationField()).toHaveValue('Side entrance');
+  expect(screen.getByLabelText('Latitude')).toHaveValue(null);
+});
 
 test('a marker title includes its available location information once', () => {
   expect(markerTitle({ name: 'Park tap' })).toBe('Park tap');

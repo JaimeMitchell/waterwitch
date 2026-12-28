@@ -1,6 +1,9 @@
 {
   "name": "waterwitch",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "npm --prefix water_witch_front run dev",
     "start": "npm --prefix water_witch_front run dev",
