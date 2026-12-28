@@ -85,17 +85,22 @@ def add_fountain():
     if not valid_position(request_body) or not valid_position(request_body.get("submitterLocation")):
         return {"details": "Water stop and submitter coordinates are required"}, 400
 
-    for field in ("name", "address", "type", "details"):
+    for field in ("type", "details"):
         value = request_body.get(field)
         if not isinstance(value, str) or not value.strip():
             return {"details": f"Missing {field}"}, 400
         request_body[field] = value.strip()
 
-    for field in ("borough", "phone", "email"):
+    for field in ("name", "address", "borough", "phone", "email"):
         value = request_body.get(field)
         if value is not None and not isinstance(value, str):
             return {"details": f"Invalid {field}"}, 400
         request_body[field] = (value or "").strip()
+
+    # The existing name column is the non-null marker title.
+    request_body["name"] = request_body["name"] or request_body["address"]
+    if not request_body["name"]:
+        return {"details": "A location name or address is required"}, 400
 
     submitter = request_body["submitterLocation"]
     if not SubmissionCooldown.reserve(submitter["latitude"], submitter["longitude"]):

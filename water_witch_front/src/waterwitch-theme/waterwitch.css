@@ -80,32 +80,24 @@ body {
 /* Keep the original text, site name and navigation accessible. */
 .app-shell .app-brand { gap: 11px; }
 @media (min-width: 820px) {
-  .app-shell .app-header { padding-block: 16px; }
+  .app-shell .app-header { padding-block: clamp(6px, 1.2dvh, 16px); }
 }
-.app-header .app-brand-mark,
-.water-form-header .water-form-emblem {
+.app-header .app-brand-mark {
   background: var(--ww-tower) center / contain no-repeat;
   border: 0;
   border-radius: 0;
   box-shadow: none;
 }
 .app-header .app-brand-mark {
-  width: clamp(88px, 12vw, 160px);
-  height: clamp(132px, 18vw, 240px);
-  flex: none;
-}
-.water-form-header .water-form-emblem {
-  width: clamp(52px, 5.5vw, 68px);
-  height: auto;
+  width: auto;
+  height: clamp(70px, 12dvh, 152px);
   aspect-ratio: 2 / 3;
   flex: none;
 }
-.app-header .app-brand-mark > svg,
-.water-form-header .water-form-emblem > svg { display: none; }
+.app-header .app-brand-mark > svg { display: none; }
 
 .app-header .app-brand h1,
-.water-form-card .water-form-header h2,
-.water-form-card .water-form-section-heading h3 {
+.water-form-card .water-form-header h2 {
   font-family: var(--ww-display);
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -125,8 +117,7 @@ body {
   white-space: nowrap;
 }
 .app-shell .app-eyebrow,
-.map-view .map-filter-label,
-.water-form-card .water-form-eyebrow {
+.map-view .map-filter-label {
   color: var(--ww-accent);
 }
 .app-header .app-header-note {
@@ -168,7 +159,6 @@ body {
   box-shadow: var(--ww-shadow);
 }
 
-.water-form-card .water-form-step,
 .water-form-card .water-location-button {
   background: var(--ww-wash);
   color: var(--ww-accent);
@@ -182,8 +172,14 @@ body {
 .map-view .map-filter-description,
 .map-view .map-filter-field,
 .water-form .water-field > label,
-.water-form .water-coordinate-heading h4 { color: var(--ww-ink); }
+.water-form .map-filter-field { color: var(--ww-ink); }
 .map-view .map-filter-field select,
+.map-view .map-filter-field option {
+  color: black;
+  background-color: white;
+  color-scheme: light;
+  border-color: var(--ww-field);
+}
 .map-view .map-search-form input,
 .water-form .water-field :where(input, select, textarea):not([aria-invalid="true"]):not(:disabled):not(:user-invalid) {
   background-color: white;
@@ -241,15 +237,7 @@ body {
   background: var(--ww-wash);
 }
 
-.water-form-card .water-form-intro,
-.water-form .water-form-section-heading p,
-.water-form .water-field label > span { color: var(--ww-muted); }
-.water-form .water-type-option input { accent-color: var(--ww-accent); }
-.water-form .water-type-option:has(input:checked) {
-  color: var(--ww-accent);
-  border-color: var(--ww-accent);
-  background: var(--ww-wash);
-}
+.water-form label > span { color: var(--ww-muted); }
 .water-form .water-location-button:enabled:hover {
   color: white;
   background: var(--ww-accent);
@@ -257,8 +245,7 @@ body {
 
 /* Two-tone ring on the app UI. Preserve Leaflet's own focus behavior. */
 .app-shell :is(.app-navigation, .map-tools, .map-filter-bar, .map-search-panel, .instructions, form)
-  :is(a, button, input, select, textarea, summary):focus-visible,
-.water-form .water-type-option:has(input:focus-visible) {
+  :is(a, button, input, select, textarea, summary):focus-visible {
   outline: 3px solid var(--ww-accent);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px white;
@@ -279,14 +266,14 @@ body {
     min-width: 0;
   }
   .app-header .app-brand-mark {
-    width: clamp(80px, 22vw, 112px);
-    height: auto;
+    width: auto;
+    height: clamp(46px, 10dvh, 100px);
     aspect-ratio: 2 / 3;
   }
   .app-header .app-brand h1 { font-size: clamp(1.9rem, 7vw, 2.4rem); }
   .app-header .app-brand .app-eyebrow {
     position: static;
-    font-size: clamp(0.8rem, 3.8vw, 0.95rem);
+    font-size: clamp(0.66rem, 3.2vw, 0.95rem);
     letter-spacing: 0.02em;
   }
 }
@@ -320,7 +307,6 @@ body {
 }
 
 @media (forced-colors: active) {
-  .app-header .app-brand-mark,
-  .water-form-header .water-form-emblem { display: none; }
+  .app-header .app-brand-mark { display: none; }
   .app-shell .app-navigation button.is-active { outline: 2px solid Highlight; outline-offset: -3px; }
 }

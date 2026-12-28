@@ -20,7 +20,7 @@ Revision `43dd2c79b540` follows `83b95b858619` and adds the separate cooldown ta
 
 ## Locations
 
-`GET /fountains` accepts optional `type`, `borough` and `address` filters. `POST /fountains` requires a name, address, type, details, numeric marker coordinates and a separate `submitterLocation` with numeric `latitude` and `longitude`. Borough and contact details are optional.
+`GET /fountains` accepts optional `type`, `borough` and `address` filters. `POST /fountains` requires a name or street address, type, details, numeric marker coordinates and a separate `submitterLocation` with numeric `latitude` and `longitude`. An address alone also supplies the marker title. The app infers the borough when possible. Borough and contact details are optional.
 
 A successful save returns HTTP 201. A submission within one mile of a successful contributor during the following ten minutes returns an empty HTTP 204. The API excludes device coordinates from fountain responses and removes expired cooldowns on the next valid submission. The browser stores only the cooldown expiry to cover travel beyond the radius.
 

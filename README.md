@@ -1,6 +1,6 @@
 # WaterWitch
 
-WaterWitch maps water stops in New York City. Search by name or address, filter by borough and water type, or add a stop with a precise pin. The map key pairs each of the eight colors with a number.
+WaterWitch maps water stops in New York City. Search by name or address, filter by borough and water type, or add a stop with a precise pin. The Water type menu matches each pin color. Select a numbered cluster to see the stops inside it.
 
 ## Run locally
 

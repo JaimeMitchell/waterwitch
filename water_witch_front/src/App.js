@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { MapContainer, TileLayer, GeoJSON, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, GeoJSON, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
@@ -15,7 +15,8 @@ import WaterForm from './components/WaterForm';
 import axios from 'axios';
 
 import { API_BASE_URL } from './api';
-import MarkerKey, { markerFor } from './components/MarkerKey';
+import { markerFor } from './markerTypes';
+import { markerTitle } from './places';
 
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: markerIcon2x,
@@ -25,9 +26,21 @@ L.Icon.Default.mergeOptions({
 
 const views = [
   { value: 'map', label: 'Map' },
-  { value: 'form', label: 'Add a location' },
+  { value: 'form', label: 'Add Location' },
   { value: 'instructions', label: 'Helpful tips' },
 ];
+
+// Opening a tool changes the space available to Leaflet without a window resize.
+function MapSize() {
+  const map = useMap();
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => map.invalidateSize({ debounceMoveend: true }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
 
 const addFountainAPI = (marker) => {
   return axios
@@ -183,7 +196,6 @@ const App = () => {
             >
               <GeoCodeBar fountains={fountains} onSelectResult={setSearchResult} />
             </div>
-            <MarkerKey />
             <div className='map'>
               <MapContainer
                 center={[40.7157, -73.8667]}
@@ -194,6 +206,7 @@ const App = () => {
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                   url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
                 />
+                <MapSize />
                 <LocationMarker />
                 <LocateMeControl />
                 <SearchResultMarker result={searchResult} />
@@ -203,6 +216,8 @@ const App = () => {
                   id='marker-cluster'
                   animateAddingMarkers={false}
                   maxClusterRadius={88}
+                  zoomToBoundsOnClick
+                  spiderfyOnMaxZoom
                 >
                   {fountains.map((fountain) => (
                     <Marker
@@ -210,9 +225,10 @@ const App = () => {
                       position={[fountain.latitude, fountain.longitude]}
                       icon={markerFor(fountain.type)}
                       alt={fountain.type}
+                      title={markerTitle(fountain)}
                     >
                       <Popup>
-                        Name: {fountain.name} <br /> Details: {fountain.details}
+                        Name: {markerTitle(fountain)} <br /> Details: {fountain.details}
                         <br />
                         Type: {fountain.type} <br /> Lat/Lon: <br />
                         {fountain.latitude} <br />

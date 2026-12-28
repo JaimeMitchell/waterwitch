@@ -1,4 +1,4 @@
-import React from 'react';
+import WaterTypeSelect from './WaterTypeSelect';
 
 const FilterMenu = ({
   selectedType,
@@ -12,27 +12,7 @@ const FilterMenu = ({
       <span className='map-filter-description'>Filter water stops</span>
     </div>
     <div className='map-filter-fields'>
-      <label className='map-filter-field'>
-        <span>Water type</span>
-        <select
-          value={selectedType}
-          onChange={(event) => setSelectedType(event.target.value)}
-        >
-          <option value=''>All types</option>
-          <option value='Public Fill Station'>Public fill station</option>
-          <option value='Non-Profit Fill Station'>
-            Non-profit fill station
-          </option>
-          <option value='Private Fill Station'>Private fill station</option>
-          <option value='Public Hose Bibb'>Public hose bib</option>
-          <option value='Private Hose Bibb'>Private hose bib</option>
-          <option value='Non-Profit Hose Bibb'>Non-profit hose bib</option>
-          <option value='Bottle'>Bottle</option>
-          <option value='Park Drinking Fountain'>
-            Park drinking fountain
-          </option>
-        </select>
-      </label>
+      <WaterTypeSelect value={selectedType} onChange={setSelectedType} />
       <label className='map-filter-field'>
         <span>Borough</span>
         <select

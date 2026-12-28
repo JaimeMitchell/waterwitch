@@ -50,7 +50,7 @@ const PlaceAutocomplete = ({
       if (controller.signal.aborted) return;
 
       // A stop at a street address may have a hand-adjusted pin of its own.
-      const matches = id === 'address' ? [...places, ...local] : [...local, ...places];
+      const matches = mapSearch ? [...local, ...places] : [...places, ...local];
       setBusy(false);
       setResults(matches);
       if (explicit && matches.length === 1) {
@@ -69,7 +69,7 @@ const PlaceAutocomplete = ({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [search, current, fountains, onMatch, select, id]);
+  }, [search, current, fountains, onMatch, select, mapSearch]);
 
   const expanded = current && open && results.length > 0;
   const handleKeyDown = (event) => {

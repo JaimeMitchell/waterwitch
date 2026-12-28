@@ -4,4 +4,4 @@ Follow the [root setup instructions](../README.md) to start the React map and Fl
 
 The map uses Leaflet with OpenStreetMap tiles. Autocomplete searches saved water stops and calls the Flask API for LocationIQ suggestions. Set `LOCATIONIQ_API_KEY` in the monorepo's root `.env` for local development. React only needs `REACT_APP_API_URL` for a custom deployed API origin.
 
-The form and marker key share the water types in [markerTypes.js](src/markerTypes.js). Each individual water stop uses its own type to choose a numbered pin. The borough and type filters continue to use the server's exact values.
+The Water type menu and map pins share the colors in [markerTypes.js](src/markerTypes.js). Numbers on the map count the stops in a cluster. The borough and type filters use the server's exact values, including “Bibb” for labels displayed as “Bib”.

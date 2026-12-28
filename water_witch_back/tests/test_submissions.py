@@ -33,15 +33,36 @@ class SubmissionTests(unittest.TestCase):
                       {"latitude": False, "longitude": -73},
                       {"latitude": "40", "longitude": -73}):
             self.assertEqual(self.post(submitterLocation=value).status_code, 400)
-        for key in ("name", "address", "type", "details", "submitterLocation"):
+        for key in ("type", "details", "submitterLocation"):
             data = self.payload.copy()
             del data[key]
             self.assertEqual(self.client.post("/fountains", json=data).status_code, 400)
             self.assertEqual(self.post(**{key: "  "}).status_code, 400)
+        self.assertEqual(self.post(name=" ", address=None).status_code, 400)
+        self.assertEqual(self.post(name=None, address=" ").status_code, 400)
+        self.assertEqual(self.post(name={}).status_code, 400)
+        self.assertEqual(self.post(address=12).status_code, 400)
         self.assertEqual(self.post(latitude=91).status_code, 400)
         self.assertEqual(self.post(longitude=None).status_code, 400)
         self.assertEqual(SubmissionCooldown.query.count(), 0)
         self.assertEqual(self.client.get("/fountains").get_json(), [])
+
+    def test_name_only_keeps_the_type_and_borough(self):
+        del self.payload["address"]
+        result = self.post(type="Private Hose Bibb")
+        self.assertEqual(result.status_code, 201)
+        saved = result.get_json()
+        self.assertEqual(saved["name"], self.payload["name"])
+        self.assertEqual(saved["address"], "")
+        filters = {"type": "Private Hose Bibb", "borough": "Manhattan"}
+        self.assertEqual(self.client.get("/fountains", query_string=filters).get_json(), [saved])
+
+    def test_address_only_supplies_the_marker_title(self):
+        del self.payload["name"]
+        result = self.post()
+        self.assertEqual(result.status_code, 201)
+        self.assertEqual(result.get_json()["name"], self.payload["address"])
+        self.assertEqual(result.get_json()["address"], self.payload["address"])
 
     def test_save_filters_and_private_device_position(self):
         response = self.post(phone="555", email="test@example.com")

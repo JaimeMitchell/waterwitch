@@ -60,7 +60,15 @@ export function resolveTypedAddress(query, matches) {
   if (exact.length && exact.every((place) => place.borough === exact[0].borough)) {
     return exact[0];
   }
+  const named = matches.filter(({ name }) => name?.toLowerCase() === query.toLowerCase());
+  if (named.length === 1) return named[0];
   return matches.length === 1 ? matches[0] : null;
+}
+
+export function markerTitle({ name, address }) {
+  if (!name) return address || '';
+  if (address && streetLine(address) === streetLine(name)) return address;
+  return [name, address].filter(Boolean).join(', ');
 }
 
 export async function findPlaces(query, signal) {
@@ -91,7 +99,7 @@ export function matchingStops(fountains = [], query) {
     )
     .slice(0, 3)
     .map(({ name, address, borough, latitude, longitude }) => ({
-      label: [name, address || borough].filter(Boolean).join(', '),
+      label: markerTitle({ name, address: address || borough }),
       name, address, borough, latitude, longitude,
     }));
 }
