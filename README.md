@@ -10,7 +10,7 @@ Use Node.js 22, Yarn Classic and Python 3.11 on macOS or Linux. From the reposit
 npm run setup
 ```
 
-For address suggestions and reverse geocoding, copy `water_witch_back/.env.example` to `water_witch_back/.env` if that file does not already exist. Set `LOCATIONIQ_API_KEY` there. Keep credentials out of React variables and source control.
+Setup creates one `.venv` and a private `.env` at the repository root. It preserves an existing `.env`. Set `LOCATIONIQ_API_KEY` in this file for address suggestions and reverse geocoding. Restart the dev server after editing it. Only Flask reads the file. Keep credentials out of React variables and source control.
 
 ```sh
 npm run dev
@@ -24,7 +24,7 @@ Development uses `water_witch_back/instance/waterwitch-dev.sqlite3` even when th
 
 - `npm test` runs the React and Flask tests. Backend tests use an in-memory database.
 - `npm run build` creates the production frontend in `water_witch_front/build`.
-- `npm run scan` uses Gitleaks to check staged changes and Git history. Install the Gitleaks CLI first.
+- `npm run scan` checks the index for local configuration and embedded repositories, then runs Gitleaks on staged changes and Git history. Install the Gitleaks CLI first.
 
 ## Deploy
 

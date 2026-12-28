@@ -2,16 +2,19 @@ from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from flask_cors import CORS
 
 
 db = SQLAlchemy()
 migrate = Migrate()
-load_dotenv()
+ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
 
 
 def create_app(test_config=None):
+    # Use only the monorepo's file. The dev launcher and hosted settings take precedence.
+    load_dotenv(ROOT_ENV, override=False, interpolate=False)
     app = Flask(__name__)
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 

@@ -2,14 +2,6 @@ from app import db
 from app.models.fountain import Fountain
 from app.models.submission_cooldown import SubmissionCooldown
 from flask import Blueprint, jsonify, abort, make_response, request
-from dotenv import load_dotenv
-from sqlalchemy.sql.expression import select, func
-# import requests, if i want to incorporate an 3rd party api and/or bot (see slack bot in fountainlist-api repo)
-# import os, if i want to incorporate an 3rd party api and/or bot (see slack bot in fountainlist-api repo)
-import os
-
-
-load_dotenv()
 
 # INSTANIATE BLUEPRINT FOR ROUTES
 # Create a blueprint for the fountain routes

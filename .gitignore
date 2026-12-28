@@ -1,7 +1,8 @@
 # Secrets and machine-local files
 .env
 .env.*
-!.env.example
+*.env
+.envrc
 .neon
 .vercel/
 *.pem
@@ -14,12 +15,13 @@
 .playwright-mcp/
 node_modules/
 .venv/
+venv/
 __pycache__/
 instance/
 build/
 coverage/
 *.sqlite*
-# Existing local scratch files and data exports
+# Local scratch files and data exports
 /scripts/
 /skills-lock.json
 /water_witch_back/crud4.sh
