@@ -1,0 +1,16 @@
+{
+  "name": "waterwitch",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix water_witch_front run dev",
+    "start": "npm --prefix water_witch_front run dev",
+    "build": "npm --prefix water_witch_front run build",
+    "test": "npm --prefix water_witch_front test -- --watchAll=false --runInBand && cd water_witch_back && ../.venv/bin/python -m unittest discover -s tests",
+    "setup": "python3.11 -m venv .venv && .venv/bin/python -m pip install -r water_witch_back/requirements.txt && yarn --cwd water_witch_front install --frozen-lockfile",
+    "scan": "gitleaks git --redact --no-banner --pre-commit --staged && gitleaks git --redact --no-banner"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30"
+  }
+}

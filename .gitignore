@@ -1,0 +1,30 @@
+# Secrets and machine-local files
+.env
+.env.*
+!.env.example
+.neon
+.vercel/
+*.pem
+*.key
+*.p12
+*.log
+.DS_Store
+.vscode/
+.agents/
+.playwright-mcp/
+node_modules/
+.venv/
+__pycache__/
+instance/
+build/
+coverage/
+*.sqlite*
+# Existing local scratch files and data exports
+/scripts/
+/skills-lock.json
+/water_witch_back/crud4.sh
+/water_witch_back/*.sql
+/water_witch_back/snowsql/
+# Local design drafts
+/water_witch_front/src/waterwitch-theme/assets/person-marker.png
+/water_witch_front/src/waterwitch-theme/assets/water-witch-loc-marker*.png
