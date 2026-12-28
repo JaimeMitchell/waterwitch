@@ -166,7 +166,7 @@ button {
 }
 
 /* The map uses the space remaining below the header and any open tools. */
-.app-shell:has(.map-view) {
+.app-shell:has(.map-view, .water-form-page) {
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -176,7 +176,8 @@ button {
   flex-shrink: 0;
 }
 
-.app-content:has(.map-view),
+.app-content:has(.map-view, .water-form-page),
+.water-form-page,
 .map-view {
   display: flex;
   flex-direction: column;
@@ -427,8 +428,7 @@ button {
   font-weight: 700;
 }
 
-.map-filter-field select,
-.map-type-field button {
+.map-filter-field button {
   grid-area: 2 / 1;
   appearance: none;
   width: 100%;
@@ -441,11 +441,6 @@ button {
   text-align: left;
   cursor: pointer;
   font-size: 0.83rem;
-}
-
-.map-filter-field select:focus-visible {
-  outline: 3px solid rgba(17, 152, 137, 0.28);
-  outline-offset: 2px;
 }
 
 .map-filter-field::after {
@@ -461,12 +456,12 @@ button {
   transform: rotate(45deg);
 }
 
-.map-type-field:has([aria-expanded="true"])::after {
+.map-filter-field:has([aria-expanded="true"])::after {
   margin-bottom: -4px;
   transform: rotate(225deg);
 }
 
-.map-type-field [role="listbox"] {
+.map-filter-field [role="listbox"] {
   position: absolute;
   top: calc(100% + 5px);
   left: 0;
@@ -486,12 +481,12 @@ button {
   list-style: none;
 }
 
-.map-type-field .opens-up {
+.map-filter-field .opens-up {
   top: auto;
   bottom: calc(100% + 5px);
 }
 
-.map-type-field [role="option"] {
+.map-filter-field [role="option"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -502,12 +497,12 @@ button {
   cursor: pointer;
 }
 
-.map-type-field [role="option"]:hover,
-.map-type-field button:focus-visible + ul .is-active {
+.map-filter-field [role="option"]:hover,
+.map-filter-field button:focus-visible + ul .is-active {
   background: var(--ww-paper);
 }
 
-.map-type-field [aria-selected="true"]::after {
+.map-filter-field [aria-selected="true"]::after {
   content: "";
   width: 5px;
   height: 10px;
@@ -576,6 +571,7 @@ button {
 }
 
 .water-form-card {
+  flex-shrink: 0;
   border: 1px solid #dce9e4;
   border-radius: 25px;
   background: var(--water-paper);
@@ -588,8 +584,7 @@ button {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 20px;
+  padding: 14px 24px;
   border-radius: 17px 17px 0 0;
   overflow: hidden;
   border-bottom: 1px solid #dcece5;
@@ -613,8 +608,11 @@ button {
 }
 
 .water-form-emblem {
-  width: auto;
-  height: clamp(48px, 8dvh, 84px);
+  /* Use only the free space below the form, including when contact details expand. */
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
   mix-blend-mode: multiply;
 }
 
@@ -728,20 +726,40 @@ button {
   stroke-width: 1.7;
 }
 
-.pin-picker {
-  width: min(760px, 94vw);
-  max-height: 94dvh;
-  margin: auto;
-  padding: clamp(14px, 3vw, 24px);
-  border: 1px solid var(--ww-rule);
-  border-radius: 18px;
-  background: var(--ww-card);
-  color: var(--ww-ink);
-  box-shadow: var(--ww-shadow);
+html:has(.pin-picker[open]) {
+  overflow: hidden;
 }
 
-.pin-picker::backdrop {
-  background: rgb(12 43 48 / 52%);
+.pin-picker {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ww-card);
+  color: var(--ww-ink);
+  overscroll-behavior: contain;
+}
+
+.pin-picker[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.pin-picker header,
+.pin-picker-actions {
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+
+.pin-picker header {
+  padding-block: max(12px, env(safe-area-inset-top)) 12px;
+  background: var(--ww-wash);
+  border-bottom: 1px solid var(--ww-rule);
 }
 
 .pin-picker h3 {
@@ -750,29 +768,30 @@ button {
 }
 
 .pin-picker p {
-  margin: 6px 0 14px;
+  margin-top: 4px;
   color: var(--ww-muted);
   font-size: 0.88rem;
 }
 
 .pin-picker .leaflet-container {
-  height: min(55dvh, 510px);
-  min-height: 160px;
-  border-radius: 12px;
+  width: 100%;
+  min-height: 0;
   cursor: crosshair;
 }
 
 .pin-picker-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 12px;
-  margin-top: 14px;
+  padding-block: 12px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ww-rule);
 }
 
 .pin-picker-actions button {
-  width: auto;
+  flex: 1;
   min-width: 0;
-  min-height: 44px;
+  max-width: 240px;
+  min-height: 46px;
 }
 
 .water-form-hint {
@@ -1011,8 +1030,7 @@ button {
   }
 
   .water-form-header {
-    gap: 6px;
-    padding: 3px 12px;
+    padding: 11px 14px;
   }
 
   .water-form {
@@ -1097,8 +1115,7 @@ button {
     gap: 9px;
   }
 
-  .map-filter-field select,
-  .map-type-field button {
+  .map-filter-field button {
     min-height: 46px;
     padding-left: 9px;
     font-size: 0.77rem;
@@ -1147,13 +1164,12 @@ button {
   .map-filter-bar { grid-template-columns: minmax(0, 1fr); }
   .map-filter-bar, .map-search-panel { padding: 8px; margin: 0 8px 7px; }
   .map-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .map-filter-field select, .map-type-field button { min-height: 40px; }
+  .map-filter-field button { min-height: 40px; }
   .map-tools { margin: 0 8px 7px; }
-  .water-form-header { padding-block: 3px; }
-  .water-form-emblem { height: 46px; }
+  .water-form-header { padding-block: 8px; }
   .water-form { padding-block: 9px; gap: 7px; }
   .water-form:has(details[open]) { gap: 5px; padding-block: 7px; }
-  .water-form .water-field, .water-form .map-type-field { gap: 3px; }
+  .water-form .water-field, .water-form .map-filter-field { gap: 3px; }
   .water-field input, .water-field textarea { min-height: 40px; padding-block: 6px; }
   .water-form-footer button, .water-contact-details summary { min-height: 40px; }
   .water-form:has(details[open]) .water-form-footer p,
@@ -1168,7 +1184,7 @@ button {
   .app-header .app-brand h1 { font-size: 1.6rem; }
   .app-header .app-brand .app-eyebrow { font-size: 0.66rem; }
   .app-navigation button { min-height: 34px; }
-  .water-form-emblem { height: 39px; }
+  .water-form-header { padding-block: 6px; }
   .water-form { gap: 5px; padding-block: 7px; }
   .water-form-footer p, .water-contact-details summary small { display: none; }
   .water-contact-details summary { min-height: 34px; }
@@ -1183,14 +1199,14 @@ button {
   .water-form label { font-size: 0.78rem; }
   .water-form-message { padding: 4px 6px; font-size: 0.76rem; }
   .instructions { font-size: 0.82rem; }
-  .map-filter-field select, .map-type-field button { padding-inline: 7px 23px; }
+  .map-filter-field button { padding-inline: 7px 23px; }
   .map-filter-field::after { margin-right: 9px; }
   .map-search-results { max-height: min(190px, 30dvh); }
 }
 
 @media (max-height: 620px) and (max-width: 549px) {
   .water-form, .water-form:has(details[open]) { gap: 4px; padding-block: 5px; }
-  .water-field input, .water-form .map-type-field button { min-height: 35px; padding-block: 4px; }
+  .water-field input, .water-form .map-filter-field button { min-height: 35px; padding-block: 4px; }
   .water-contact-details summary { min-height: 30px; }
   .water-contact-fields { padding-bottom: 0; }
   .water-contact-toggle { width: 24px; height: 24px; }
@@ -1203,13 +1219,12 @@ button {
   .app-header .app-brand .app-brand-mark { height: 34px; }
   .app-header .app-brand .app-eyebrow { display: none; }
   .app-content { padding-top: 3px; }
-  .water-form-header { padding-block: 1px; }
-  .water-form-emblem { height: 34px; }
+  .water-form-header { padding-block: 4px; }
 }
 
 /* Turn the two halves of the form into columns when a phone rotates. */
 @media (orientation: landscape) and (max-height: 600px) {
-  .app-shell, .app-shell:has(.map-view) {
+  .app-shell, .app-shell:has(.map-view, .water-form-page) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
@@ -1222,12 +1237,12 @@ button {
   .app-navigation button { padding-inline: 4px; font-size: 0.8rem; }
   .app-content { grid-column: 1 / -1; padding-top: 2px; }
   .water-form-page, .instructions { width: 100%; }
-  .water-form-header { padding-block: 1px; }
+  .water-form-header { padding-block: 9px; }
   .water-form-header h2 { font-size: 1.2rem; }
   .water-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 16px; padding: 7px 14px; }
   .water-coordinate-heading, .water-coordinate-fields, .water-contact-details { grid-column: 1; }
   .water-coordinate-heading .water-location-button { font-size: 0.75rem; padding-inline: 3px; }
-  .water-form .map-type-field { grid-area: 1 / 2; }
+  .water-form .map-filter-field { grid-area: 1 / 2; }
   .water-form .water-description { grid-area: 2 / 2 / 4; }
   .water-form .water-description textarea { flex: 1; }
   .water-form-footer { grid-area: 4 / 2; align-self: start; }
@@ -1242,10 +1257,10 @@ button {
   .map-search-panel label { margin-bottom: 4px; }
   .map-search-input-row button, .map-search-input-row input { min-height: 40px; }
   .map { min-height: 100px; }
-  .pin-picker { padding: 8px 12px; }
-  .pin-picker p { margin-block: 3px; }
-  .pin-picker-actions { margin-top: 6px; }
-  .pin-picker .leaflet-container { height: calc(94dvh - 145px); min-height: 120px; }
+  .pin-picker header { display: flex; align-items: center; gap: 16px; padding-block: 7px; }
+  .pin-picker h3 { flex: none; font-size: 1.1rem; }
+  .pin-picker p { margin-top: 0; font-size: 0.8rem; }
+  .pin-picker-actions { padding-top: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
 }
 
 @media (orientation: landscape) and (max-height: 385px) {
@@ -1262,7 +1277,7 @@ button {
     z-index: 1;
   }
   .water-contact-fields { padding: 0; }
-  .water-field input, .water-form .map-type-field button,
+  .water-field input, .water-form .map-filter-field button,
   .water-coordinate-heading .water-location-button { min-height: 34px; padding-block: 4px; }
-  .water-form .water-field, .water-form .map-type-field { gap: 2px; }
+  .water-form .water-field, .water-form .map-filter-field { gap: 2px; }
 }

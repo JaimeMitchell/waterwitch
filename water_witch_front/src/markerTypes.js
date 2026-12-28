@@ -27,4 +27,58 @@ const icons = new Map(locationTypes.map((type) => {
 }));
 
 const defaultPin = new L.Icon.Default();
-export const markerFor = (type) => icons.get(type) || defaultPin;
+export const markerFor = (type, offset = 0) => {
+  const icon = icons.get(type) || defaultPin;
+  if (!offset) return icon;
+
+  // Shift the icon and popup together. A short line joins the tip to the real location.
+  const [x, y] = icon.options.iconAnchor;
+  const width = Math.abs(offset);
+  const line = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="3">
+    <rect width="100%" height="100%" fill="white"/>
+    <path d="M0 1.5H${width}" stroke="#375b59"/>
+  </svg>`;
+  return new L.Icon({
+    ...icon.options,
+    iconAnchor: [x - offset, y],
+    popupAnchor: [offset, icon.options.popupAnchor[1]],
+    shadowUrl: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(line),
+    shadowSize: [width, 3],
+    shadowAnchor: [Math.max(0, -offset), 2],
+  });
+};
+
+// At full zoom even identical coordinates must have separate tap targets.
+// Average left-to-right and right-to-left placements to keep each group centered.
+export function pinOffsets(points) {
+  const sorted = [...points].sort((a, b) => a.x - b.x);
+  const offsets = new Map();
+  const gap = 40;
+  const height = 44;
+  for (const direction of [1, -1]) {
+    let nearby = [];
+    for (const { id, x, y } of sorted) {
+      const start = x * direction;
+      nearby = nearby.filter((other) => other.x + gap > start);
+      let placed = start;
+      for (const other of nearby) {
+        if (Math.abs(y - other.y) < height) placed = Math.max(placed, other.x + gap);
+      }
+      nearby.push({ x: placed, y });
+      if (placed !== start) {
+        offsets.set(id, (offsets.get(id) || 0) + direction * (placed - start) / 2);
+      }
+    }
+    sorted.reverse();
+  }
+  // A one-sided pass may push a neighbor that has room after centering.
+  for (const { id, x, y } of sorted) {
+    if (!offsets.has(id)) continue;
+    const blocked = sorted.some((other) =>
+      other.id !== id && Math.abs(other.y - y) < height &&
+      Math.abs(other.x + (offsets.get(other.id) || 0) - x) < gap
+    );
+    if (!blocked) offsets.delete(id);
+  }
+  return offsets;
+}

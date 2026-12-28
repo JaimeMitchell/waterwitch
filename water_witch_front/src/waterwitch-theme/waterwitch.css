@@ -173,13 +173,9 @@ body {
 .map-view .map-filter-field,
 .water-form .water-field > label,
 .water-form .map-filter-field { color: var(--ww-ink); }
-.map-view .map-filter-field select,
-.map-view .map-filter-field option {
-  color: black;
-  background-color: white;
-  color-scheme: light;
-  border-color: var(--ww-field);
-}
+/* Keep the borough text black in the open menu and the closed control. */
+.map-view #borough,
+.map-view #borough-options { color: #000; }
 .map-view .map-search-form input,
 .water-form .water-field :where(input, select, textarea):not([aria-invalid="true"]):not(:disabled):not(:user-invalid) {
   background-color: white;

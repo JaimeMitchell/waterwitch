@@ -204,7 +204,6 @@ const WaterForm = ({ handleFormSubmit, fountains }) => {
     <section className='water-form-page'>
       <div className='water-form-card'>
         <header className='water-form-header'>
-          <img className='water-form-emblem' src={waterWitchPin} alt='' />
           <h2>Add a water stop</h2>
         </header>
 
@@ -371,6 +370,7 @@ const WaterForm = ({ handleFormSubmit, fountains }) => {
           </div>
         </form>
       </div>
+      <img className='water-form-emblem' src={waterWitchPin} alt='' />
     </section>
   );
 };

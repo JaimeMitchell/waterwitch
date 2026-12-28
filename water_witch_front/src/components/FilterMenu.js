@@ -1,4 +1,11 @@
+import FilterSelect from './FilterSelect';
 import WaterTypeSelect from './WaterTypeSelect';
+import { boroughs } from '../places';
+
+const boroughOptions = [
+  { value: '', label: 'All boroughs' },
+  ...boroughs.map((value) => ({ value, label: value })),
+];
 
 const FilterMenu = ({
   selectedType,
@@ -13,20 +20,13 @@ const FilterMenu = ({
     </div>
     <div className='map-filter-fields'>
       <WaterTypeSelect value={selectedType} onChange={setSelectedType} />
-      <label className='map-filter-field'>
-        <span>Borough</span>
-        <select
-          value={selectedBorough}
-          onChange={(event) => setSelectedBorough(event.target.value)}
-        >
-          <option value=''>All boroughs</option>
-          <option value='Manhattan'>Manhattan</option>
-          <option value='Brooklyn'>Brooklyn</option>
-          <option value='Bronx'>Bronx</option>
-          <option value='Queens'>Queens</option>
-          <option value='Staten Island'>Staten Island</option>
-        </select>
-      </label>
+      <FilterSelect
+        id='borough'
+        label='Borough'
+        options={boroughOptions}
+        value={selectedBorough}
+        onChange={setSelectedBorough}
+      />
     </div>
   </div>
 );

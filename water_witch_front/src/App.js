@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { MapContainer, TileLayer, GeoJSON, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, GeoJSON, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
@@ -15,7 +15,7 @@ import WaterForm from './components/WaterForm';
 import axios from 'axios';
 
 import { API_BASE_URL } from './api';
-import { markerFor } from './markerTypes';
+import { markerFor, pinOffsets } from './markerTypes';
 import { markerTitle } from './places';
 
 L.Icon.Default.mergeOptions({
@@ -24,6 +24,7 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 });
 
+const MAX_ZOOM = 19;
 const views = [
   { value: 'map', label: 'Map' },
   { value: 'form', label: 'Add Location' },
@@ -40,6 +41,55 @@ function MapSize() {
     return () => observer.disconnect();
   }, [map]);
   return null;
+}
+
+function FountainMarkers({ fountains }) {
+  const [atMaxZoom, setAtMaxZoom] = useState(false);
+  const map = useMapEvents({
+    zoomend: ({ target }) => setAtMaxZoom(target.getZoom() === MAX_ZOOM),
+  });
+
+  // Keep coordinates stable when only the icons change at the last zoom step.
+  const stops = useMemo(() => fountains.map((fountain) => ({
+    ...fountain, position: [fountain.latitude, fountain.longitude],
+  })), [fountains]);
+  const markers = useMemo(() => {
+    const offsets = atMaxZoom ? pinOffsets(stops.map(({ id, position }) => {
+      const { x, y } = map.project(position, MAX_ZOOM);
+      return { id, x, y };
+    })) : new Map();
+    return stops.map((fountain) => (
+      <Marker
+        key={fountain.id}
+        position={fountain.position}
+        icon={markerFor(fountain.type, Math.round(offsets.get(fountain.id) || 0))}
+        alt={fountain.type}
+        title={markerTitle(fountain)}
+      >
+        <Popup>
+          Name: {markerTitle(fountain)} <br /> Details: {fountain.details}
+          <br />
+          Type: {fountain.type} <br /> Lat/Lon: <br />
+          {fountain.latitude} <br />
+          {fountain.longitude}
+        </Popup>
+      </Marker>
+    ));
+  }, [atMaxZoom, stops, map]);
+
+  return (
+    <MarkerClusterGroup
+      chunkedLoading
+      id='marker-cluster'
+      animateAddingMarkers={false}
+      maxClusterRadius={88}
+      zoomToBoundsOnClick
+      disableClusteringAtZoom={MAX_ZOOM}
+      spiderfyOnMaxZoom={false}
+    >
+      {markers}
+    </MarkerClusterGroup>
+  );
 }
 
 const addFountainAPI = (marker) => {
@@ -200,9 +250,11 @@ const App = () => {
               <MapContainer
                 center={[40.7157, -73.8667]}
                 zoom={11}
+                maxZoom={MAX_ZOOM}
                 scrollWheelZoom
               >
                 <TileLayer
+                  maxZoom={MAX_ZOOM}
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                   url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
                 />
@@ -211,32 +263,7 @@ const App = () => {
                 <LocateMeControl />
                 <SearchResultMarker result={searchResult} />
                 <GeoJSON data={fountains} />
-                <MarkerClusterGroup
-                  chunkedLoading
-                  id='marker-cluster'
-                  animateAddingMarkers={false}
-                  maxClusterRadius={88}
-                  zoomToBoundsOnClick
-                  spiderfyOnMaxZoom
-                >
-                  {fountains.map((fountain) => (
-                    <Marker
-                      key={fountain.id}
-                      position={[fountain.latitude, fountain.longitude]}
-                      icon={markerFor(fountain.type)}
-                      alt={fountain.type}
-                      title={markerTitle(fountain)}
-                    >
-                      <Popup>
-                        Name: {markerTitle(fountain)} <br /> Details: {fountain.details}
-                        <br />
-                        Type: {fountain.type} <br /> Lat/Lon: <br />
-                        {fountain.latitude} <br />
-                        {fountain.longitude}
-                      </Popup>
-                    </Marker>
-                  ))}
-                </MarkerClusterGroup>
+                <FountainMarkers fountains={fountains} />
               </MapContainer>
             </div>
           </section>

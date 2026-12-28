@@ -42,9 +42,11 @@ const PinPicker = ({ latitude, longitude, onContinue, onCancel }) => {
   }, []);
 
   return (
-    <dialog className='pin-picker' ref={dialog} onCancel={onCancel} aria-labelledby='pin-title'>
-      <h3 id='pin-title'>Drop a precise pin</h3>
-      <p>Tap the map or drag the pin to the water stop. Press Enter on the map to pin its center.</p>
+    <dialog className='pin-picker' ref={dialog} onCancel={onCancel} aria-labelledby='pin-title' aria-describedby='pin-instructions'>
+      <header>
+        <h3 id='pin-title'>Drop a precise pin</h3>
+        <p id='pin-instructions'>Tap the map or drag the pin to the water stop. Press Enter on the map to pin its center.</p>
+      </header>
       <MapContainer center={position || [40.7157, -73.8667]} zoom={position ? 17 : 11}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
