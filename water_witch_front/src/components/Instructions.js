@@ -5,28 +5,18 @@ const Instructions = () => (
   <div className='instructions'>
     <ul>
       <li>
-        Ask building staff for permission before using a private water source,
-        and respect their answer and property rules.
+        Ask building staff for permission before using a private water source.
       </li>
       <li>
         Explain that you need a small amount of water; offer to help with a
-        simple task only if it is welcome.
+        simple task like watering a tree or spraying down the sidewalk.
       </li>
       <li>
-        For public sources and schools, follow posted hours and staff
-        directions, and stay out of restricted areas.
-      </li>
-      <li>
-        Use a correctly sized water key only where you have permission. Never
-        force a valve or use pliers.
+        Use a correctly sized water key. Never force a valve or use pliers.
       </li>
       <li>
         Add only locations you have verified provide safe, potable water, with
         accurate coordinates and helpful details.
-      </li>
-      <li>
-        Use the map search or your current location to find coordinates, then
-        check that the pin is in the right place.
       </li>
       <li>
         <a
