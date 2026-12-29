@@ -16,8 +16,8 @@ class Fountain(db.Model):
     phone = db.Column(db.String, nullable=True)
     email = db.Column(db.String, nullable=True)
 
-    def to_dict(self):
-        return {
+    def to_dict(self, *, include_contact=True):
+        result = {
             'id': self.id,
             'latitude': self.latitude,
             'longitude': self.longitude,
@@ -26,9 +26,10 @@ class Fountain(db.Model):
             'details': self.details,
             'borough': self.borough,
             'type': self.type,
-            'phone': self.phone,
-            'email': self.email,
         }
+        if include_contact:
+            result.update(phone=self.phone, email=self.email)
+        return result
 
     @classmethod
     def to_object(cls, data_dict):

@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from app import create_app, db
+from app.models.fountain import Fountain
 
 
 class HostedApiTests(unittest.TestCase):
@@ -13,7 +14,25 @@ class HostedApiTests(unittest.TestCase):
             db.create_all()
         self.client = app.test_client()
 
-    def test_filters_are_private_and_cross_origin_submissions_are_blocked(self):
+    def test_signed_out_map_excludes_contact_and_device_data(self):
+        response = self.client.post("/fountains", base_url=self.origin, json={
+            "name": "Park tap", "type": "Park Drinking Fountain", "details": "East gate",
+            "latitude": 40.7, "longitude": -74, "borough": "Manhattan",
+            "phone": "555", "email": "test@example.com",
+            "submitterLocation": {"latitude": 40.72, "longitude": -73.98},
+        })
+        self.assertEqual(response.status_code, 201)
+        marker = response.get_json()
+        self.assertEqual(marker["name"], "Park tap")
+        for field in ("email", "phone", "submitterLocation"):
+            self.assertNotIn(field, marker)
+        for path in ("/fountains", "/fountains?borough=Manhattan"):
+            self.assertEqual(self.client.get(path, base_url=self.origin).get_json(), [marker])
+        with self.client.application.app_context():
+            stored = db.session.get(Fountain, marker["id"])
+            self.assertEqual((stored.phone, stored.email), ("555", "test@example.com"))
+
+    def test_filters_are_uncached_and_cross_origin_submissions_are_blocked(self):
         result = self.client.get("/fountains?borough=Queens", base_url=self.origin)
         self.assertEqual(result.get_json(), [])
         self.assertTrue(result.cache_control.no_store)

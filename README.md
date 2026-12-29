@@ -30,7 +30,7 @@ Development uses `water_witch_back/instance/waterwitch-dev.sqlite3` even when th
 
 The Vercel project `waterwitch` builds from the repository root on `main`. Keep the framework preset at Other and let [vercel.json](vercel.json) install the frontend with its Yarn lockfile and publish only `water_witch_front/build`. The Python 3.12 function in [api/index.py](api/index.py) handles `/fountains`, `/places/autocomplete` and `/places/reverse` on the same domain.
 
-1. Enable **Vercel Authentication → All Deployments** to keep both the production domain and the API private. The location cooldown only limits submissions.
+1. Use **Vercel Authentication → Standard Protection**. Visitors can open the production map and its API without a Vercel account. Preview deployments stay protected. The hosted map omits contact fields and submitter coordinates from responses.
 2. Set `DATABASE_URL` (pooled Neon connection with TLS) and `LOCATIONIQ_API_KEY` as Production secrets. Leave `REACT_APP_API_URL` unset. Use separate test credentials if preview deployments need an API.
 3. [Apply pending migrations](water_witch_back/README.md) using the direct Neon connection before releasing a schema change. The build never migrates or seeds the database.
-4. Run `npm test`, `npm run build` and `npm run scan` before pushing. After deployment, sign in at [WaterWitch](https://waterwitch.vercel.app) and verify the map, filters and location suggestions. A signed-out browser should see Vercel authentication.
+4. Run `npm test`, `npm run build` and `npm run scan` before pushing. After deployment, open **WaterWitch App** on the [portfolio](https://jaimemitchell.github.io/JAIMEMITCHELL-MIT-PORTFOLIO/) in a signed-out browser. Verify that [WaterWitch](https://waterwitch.vercel.app) opens directly and the map, filters and location suggestions load.

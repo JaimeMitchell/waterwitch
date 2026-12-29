@@ -31,6 +31,7 @@ def create_app(test_config=None, *, same_origin=False):
     if database_url.startswith("postgres://"):
         database_url = database_url.replace("postgres://", "postgresql://", 1)
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+    app.config["INCLUDE_FOUNTAIN_CONTACT"] = not same_origin
     if same_origin:
         app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
             "pool_pre_ping": True, "hide_parameters": True,

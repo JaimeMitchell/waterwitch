@@ -1,7 +1,7 @@
 from app import db
 from app.models.fountain import Fountain
 from app.models.submission_cooldown import SubmissionCooldown
-from flask import Blueprint, jsonify, abort, make_response, request
+from flask import Blueprint, current_app, jsonify, abort, make_response, request
 
 # INSTANIATE BLUEPRINT FOR ROUTES
 # Create a blueprint for the fountain routes
@@ -57,7 +57,8 @@ def get_all_fountain():
     # fountains = fountain_query.all()
     # SORT
     fountains = fountain_query.order_by(Fountain.id).all()
-    fountain_response = [fountain.to_dict() for fountain in fountains]
+    include_contact = current_app.config["INCLUDE_FOUNTAIN_CONTACT"]
+    fountain_response = [fountain.to_dict(include_contact=include_contact) for fountain in fountains]
 
     return jsonify(fountain_response)
 
@@ -110,7 +111,8 @@ def add_fountain():
     new_fountain = Fountain.to_object(request_body)
     db.session.add(new_fountain)
     db.session.commit()
-    return make_response(jsonify((new_fountain.to_dict())), 201)
+    include_contact = current_app.config["INCLUDE_FOUNTAIN_CONTACT"]
+    return jsonify(new_fountain.to_dict(include_contact=include_contact)), 201
 
 
 # UPDATE ONE
