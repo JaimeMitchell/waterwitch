@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import axios from 'axios';
 import App from './App';
 import { markerColors, markerFor, pinOffsets } from './markerTypes';
@@ -11,10 +11,14 @@ jest.mock('./components/LocationMarker', () => ({
   default: () => null,
   LocateMeControl: () => null,
 }));
-const mockMap = { flyTo: jest.fn(), invalidateSize: jest.fn() };
+const mockMap = { flyTo: jest.fn(), invalidateSize: jest.fn(), getZoom: () => 11 };
+const mockMapView = jest.fn();
 let mockPinEvents;
 jest.mock('react-leaflet', () => ({
-  MapContainer: ({ children }) => children,
+  MapContainer: ({ center, zoom, children }) => {
+    mockMapView(center, zoom);
+    return children;
+  },
   TileLayer: () => null,
   GeoJSON: () => null,
   Marker: ({ children }) => children || null,
@@ -60,7 +64,9 @@ beforeEach(() => {
     if (url.includes('reverse')) return { data: place };
     return { data: [] };
   });
-  axios.post.mockResolvedValue({ status: 201, data: { id: 7 } });
+  axios.post.mockImplementation(async (url, { submitterLocation, ...stop }) => ({
+    status: 201, data: { id: 7, ...stop },
+  }));
 });
 
 test('map suggests places while typing and flies to the keyboard selection', async () => {
@@ -167,10 +173,62 @@ test('name suggestions, precise pin and submission preserve the form and active 
     type: 'Bottle', borough: 'Manhattan', details: 'By the stairs', submitterLocation: device,
   }));
   expect(axios.get).toHaveBeenLastCalledWith(expect.stringContaining('borough=Queens'));
+  expect(screen.getByRole('button', { name: 'Map' })).toHaveAttribute('aria-pressed', 'true');
+  expect(mockMapView).toHaveBeenLastCalledWith([40.7524, -73.9771], 19);
+  expect(screen.getByText(/Name: Grand Central Terminal/)).toBeInTheDocument();
+  chooseBorough('Brooklyn');
+  await waitFor(() => expect(axios.get).toHaveBeenLastCalledWith(expect.stringContaining('borough=Brooklyn')));
+  expect(screen.queryByText(/Name: Grand Central Terminal/)).not.toBeInTheDocument();
+  click('Add Location');
   expect(locationField()).toHaveValue('');
   fireEvent.submit(locationField().form);
   expect(navigator.geolocation.getCurrentPosition).toHaveBeenCalledTimes(1);
   expect(axios.post).toHaveBeenCalledTimes(1);
+});
+
+test('saving replaces an earlier search with one pin at the coordinates returned by the server', async () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+  change('Search an address or place', 'Grand Central');
+  fireEvent.click(await screen.findByRole('option', { name: /Grand Central/ }));
+  expect(mockMap.flyTo).toHaveBeenCalledTimes(1);
+  click('Add Location');
+  change(/Location Name/, 'Side tap');
+  change('Latitude', '40.7');
+  change('Longitude', '-74');
+  chooseType('Bottle');
+  change(/Helpful details/, 'Under the tree');
+
+  const saved = { id: 10, name: 'Side tap', type: 'Bottle', latitude: 40.70001, longitude: -74.00001 };
+  axios.post.mockResolvedValueOnce({ status: 201, data: saved });
+  let finishRefresh;
+  axios.get.mockResolvedValueOnce({ data: place })
+    .mockImplementationOnce(() => new Promise((resolve) => { finishRefresh = resolve; }));
+  click(/Add to the map/);
+  expect(await screen.findByText(/has been added/)).toBeVisible();
+  expect(mockMapView).toHaveBeenLastCalledWith([saved.latitude, saved.longitude], 19);
+  expect(mockMap.flyTo).toHaveBeenCalledTimes(1);
+  expect(screen.getByText(/Name: Side tap/)).toBeInTheDocument();
+  await act(async () => finishRefresh({ data: [saved] }));
+  expect(screen.getAllByText(/Name: Side tap/)).toHaveLength(1);
+  click('Helpful tips');
+  click('Map');
+  expect(mockMapView).toHaveBeenLastCalledWith([40.7157, -73.8667], 11);
+});
+
+test('a failed submission leaves the draft on Add Location', async () => {
+  axios.post.mockRejectedValueOnce(new Error('offline'));
+  render(<App />);
+  click('Add Location');
+  change(/Location Name/, 'Water tap');
+  change('Latitude', '40.7');
+  change('Longitude', '-74');
+  chooseType('Bottle');
+  change(/Helpful details/, 'Under the tree');
+  click(/Add to the map/);
+  expect(await screen.findByRole('alert')).toHaveTextContent(/could not save/);
+  expect(locationField()).toHaveValue('Water tap');
+  expect(screen.queryByLabelText('Water stop map')).not.toBeInTheDocument();
 });
 
 test('denied permission prevents saving and a server cooldown is silent', async () => {
@@ -249,7 +307,7 @@ test('the Water type menu is the color key and only clusters have numbers', asyn
   const filter = screen.getByRole('combobox', { name: 'Water type' });
   fireEvent.click(filter);
   const menu = await screen.findByRole('listbox', { name: 'Water type' });
-  const [all, ...entries] = menu.querySelectorAll('[role="option"]');
+  const [all, ...entries] = within(menu).getAllByRole('option');
   expect(all).toHaveTextContent('All types');
   expect(entries.map((entry) => entry.textContent)).toEqual([
     'Bottle', 'Park Drinking Fountain', 'Public Hose Bib', 'Public Fill Station',
@@ -317,12 +375,28 @@ test('full-zoom pin spacing handles identical coordinates and leaves distant sto
   expect(markerFor('Bottle').options.iconAnchor).toEqual([15, 41]);
 });
 
-test('the emblem is below the form and cancelling a full-screen pin preserves the draft', async () => {
+test('Add Location shows the new logo and Helpful tips shows the pin illustration', async () => {
   render(<App />);
   click('Add Location');
-  const card = (await screen.findByLabelText(/Location Name or Street Address/)).closest('.water-form-card');
-  expect(card.querySelector('header img')).toBeNull();
-  expect(card.nextElementSibling).toHaveClass('water-form-emblem');
+  const main = within(screen.getByRole('main'));
+  expect(await main.findByAltText('')).toHaveAttribute('src', 'waterwitch.png');
+  click('Helpful tips');
+  expect(main.getByAltText('')).toHaveAttribute('src', 'waterwitch-pin.jpeg');
+});
+
+test('the example water key link opens in a separate tab', async () => {
+  render(<App />);
+  click('Helpful tips');
+  const link = await screen.findByRole('link', { name: 'Example of a water key' });
+  expect(link).toHaveAttribute('href', 'https://www.acehardware.com/departments/plumbing/plumbing-tools/specialty-tools/2108892?store=17309');
+  expect(link).toHaveAttribute('target', '_blank');
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+});
+
+test('cancelling a full-screen pin preserves the draft', async () => {
+  render(<App />);
+  click('Add Location');
+  await screen.findByLabelText(/Location Name or Street Address/);
   change(/Location Name/, 'Side entrance');
   click('Drop a precise pin');
   expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();

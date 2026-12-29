@@ -1,4 +1,5 @@
 import React from 'react';
+import waterWitchPin from '../waterwitch-theme/assets/waterwitch-pin.jpeg';
 
 const Instructions = () => (
   <div className='instructions'>
@@ -28,11 +29,16 @@ const Instructions = () => (
         check that the pin is in the right place.
       </li>
       <li>
-        <a href='https://www.acehardware.com/departments/plumbing/plumbing-tools/specialty-tools/2108892?store=17309'>
+        <a
+          href='https://www.acehardware.com/departments/plumbing/plumbing-tools/specialty-tools/2108892?store=17309'
+          target='_blank'
+          rel='noopener noreferrer'
+        >
           Example of a water key
         </a>
       </li>
     </ul>
+    <img className='instructions-emblem' src={waterWitchPin} alt='' />
   </div>
 );
 

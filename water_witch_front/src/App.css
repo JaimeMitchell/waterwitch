@@ -34,7 +34,9 @@ button {
 }
 
 .app-shell {
-  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
   padding: 0 24px clamp(8px, 1.5dvh, 24px);
 }
 
@@ -165,18 +167,13 @@ button {
   padding-top: clamp(8px, 1.6dvh, 20px);
 }
 
-/* The map uses the space remaining below the header and any open tools. */
-.app-shell:has(.map-view, .water-form-page) {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-}
-
 .app-header, .app-navigation {
   flex-shrink: 0;
 }
 
-.app-content:has(.map-view, .water-form-page),
+/* Each view uses the space remaining below the header and navigation. */
+.app-content,
+.instructions,
 .water-form-page,
 .map-view {
   display: flex;
@@ -513,6 +510,7 @@ button {
 }
 
 .map {
+  position: relative;
   flex: 1;
   min-height: 165px;
   width: 100%;
@@ -607,12 +605,11 @@ button {
   pointer-events: none;
 }
 
-.water-form-emblem {
-  /* Use only the free space below the form, including when contact details expand. */
-  flex: 1 1 0;
-  min-height: 0;
-  width: 100%;
+.water-header-logo {
+  width: min(72px, 10dvh);
+  aspect-ratio: 1;
   object-fit: contain;
+  margin-right: 12px;
   mix-blend-mode: multiply;
 }
 
@@ -874,6 +871,14 @@ html:has(.pin-picker[open]) {
 }
 
 .water-form-message.is-success {
+  position: absolute;
+  z-index: 800;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 48px);
+  pointer-events: none;
   border-color: #b6ddc9;
   background: #eff9f2;
   color: #286447;
@@ -945,6 +950,14 @@ html:has(.pin-picker[open]) {
 
 .instructions li {
   margin: 9px 0;
+}
+
+.instructions-emblem {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 .search-results {
@@ -1138,6 +1151,8 @@ html:has(.pin-picker[open]) {
 }
 
 @media (max-width: 370px) {
+  .water-header-logo { width: 44px; margin-right: 8px; }
+
   .app-shell {
     padding-right: 10px;
     padding-left: 10px;
@@ -1224,7 +1239,7 @@ html:has(.pin-picker[open]) {
 
 /* Turn the two halves of the form into columns when a phone rotates. */
 @media (orientation: landscape) and (max-height: 600px) {
-  .app-shell, .app-shell:has(.map-view, .water-form-page) {
+  .app-shell {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);

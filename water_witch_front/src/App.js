@@ -44,8 +44,9 @@ function MapSize() {
 }
 
 function FountainMarkers({ fountains }) {
-  const [atMaxZoom, setAtMaxZoom] = useState(false);
-  const map = useMapEvents({
+  const map = useMap();
+  const [atMaxZoom, setAtMaxZoom] = useState(() => map.getZoom() === MAX_ZOOM);
+  useMapEvents({
     zoomend: ({ target }) => setAtMaxZoom(target.getZoom() === MAX_ZOOM),
   });
 
@@ -92,26 +93,52 @@ function FountainMarkers({ fountains }) {
   );
 }
 
-const addFountainAPI = (marker) => {
-  return axios
-    .post(`${API_BASE_URL}/fountains`, marker)
-    .then((response) => response.status === 204 ? null : response.data);
-};
+function SavedNotice() {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(false), 4000);
+    return () => clearTimeout(timer);
+  }, []);
+  return visible && (
+    <p className='water-form-message is-success' role='status'>
+      Your water stop has been added.
+    </p>
+  );
+}
 
 const App = () => {
   const [selectedType, setSelectedType] = useState('');
   const [selectedBorough, setSelectedBorough] = useState('');
   const [fountains, setFountains] = useState([]);
   const [lastAddedId, setLastAddedId] = useState(null);
+  const [savedStop, setSavedStop] = useState(null);
   const [selectedOption, setSelectedOption] = useState('map');
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
   const [isSearchPanelOpen, setIsSearchPanelOpen] = useState(false);
   const [searchResult, setSearchResult] = useState(null);
 
   const handleFormSubmit = async (form) => {
-    const newMarker = await addFountainAPI(form);
-    if (newMarker) setLastAddedId(newMarker.id);
-    return newMarker;
+    const { status, data } = await axios.post(`${API_BASE_URL}/fountains`, form);
+    if (status === 204) return null;
+    if (!data?.id || !Number.isFinite(data.latitude) || !Number.isFinite(data.longitude)) {
+      throw new Error('Missing saved water stop');
+    }
+    setLastAddedId(data.id);
+    setSavedStop(data);
+    setSearchResult(null);
+    setSelectedOption('map');
+    return data;
+  };
+
+  // Show the saved pin immediately, even if the current filters exclude it.
+  const mapStops = useMemo(() => {
+    if (!savedStop || fountains.some(({ id }) => id === savedStop.id)) return fountains;
+    return [...fountains, savedStop];
+  }, [fountains, savedStop]);
+
+  const changeMapSelection = (setValue) => (value) => {
+    setSavedStop(null);
+    setValue(value);
   };
 
   const requestUrl = useMemo(() => {
@@ -162,7 +189,10 @@ const App = () => {
             key={value}
             className={selectedOption === value ? 'is-active' : ''}
             aria-pressed={selectedOption === value}
-            onClick={() => setSelectedOption(value)}
+            onClick={() => {
+              if (value !== 'map') setSavedStop(null);
+              setSelectedOption(value);
+            }}
           >
             {label}
           </button>
@@ -234,9 +264,9 @@ const App = () => {
             >
               <FilterMenu
                 selectedType={selectedType}
-                setSelectedType={setSelectedType}
+                setSelectedType={changeMapSelection(setSelectedType)}
                 selectedBorough={selectedBorough}
-                setSelectedBorough={setSelectedBorough}
+                setSelectedBorough={changeMapSelection(setSelectedBorough)}
               />
             </div>
             <div
@@ -244,12 +274,13 @@ const App = () => {
               className='map-tool-panel'
               hidden={!isSearchPanelOpen}
             >
-              <GeoCodeBar fountains={fountains} onSelectResult={setSearchResult} />
+              <GeoCodeBar fountains={fountains} onSelectResult={changeMapSelection(setSearchResult)} />
             </div>
             <div className='map'>
               <MapContainer
-                center={[40.7157, -73.8667]}
-                zoom={11}
+                key={lastAddedId}
+                center={savedStop ? [savedStop.latitude, savedStop.longitude] : [40.7157, -73.8667]}
+                zoom={savedStop ? MAX_ZOOM : 11}
                 maxZoom={MAX_ZOOM}
                 scrollWheelZoom
               >
@@ -263,8 +294,9 @@ const App = () => {
                 <LocateMeControl />
                 <SearchResultMarker result={searchResult} />
                 <GeoJSON data={fountains} />
-                <FountainMarkers fountains={fountains} />
+                <FountainMarkers fountains={mapStops} />
               </MapContainer>
+              {savedStop && <SavedNotice />}
             </div>
           </section>
         )}

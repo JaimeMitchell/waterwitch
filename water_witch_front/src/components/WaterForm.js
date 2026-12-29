@@ -1,5 +1,5 @@
 import WaterTypeSelect from './WaterTypeSelect';
-import waterWitchPin from '../waterwitch-theme/assets/waterwitch-pin.jpeg';
+import waterWitchLogo from '../waterwitch-theme/assets/waterwitch.png';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PlaceAutocomplete from './PlaceAutocomplete';
 import PinPicker from './PinPicker';
@@ -28,17 +28,11 @@ const WaterForm = ({ handleFormSubmit, fountains }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
   const manualPin = useRef(false);
   const pendingPlace = useRef(null);
   const positionLookup = useRef(null);
 
   useEffect(() => () => positionLookup.current?.abort(), []);
-
-  const clearMessages = () => {
-    setErrorMessage('');
-    setSuccessMessage('');
-  };
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -59,7 +53,7 @@ const WaterForm = ({ handleFormSubmit, fountains }) => {
       ...(location && { name: street ? '' : value, address: street ? value : '' }),
       [name]: value,
     }));
-    clearMessages();
+    setErrorMessage('');
   };
 
   const lookupPosition = useCallback((position) => {
@@ -98,7 +92,7 @@ const WaterForm = ({ handleFormSubmit, fountains }) => {
   const setPin = (position) => {
     manualPin.current = true;
     setPickingPin(false);
-    clearMessages();
+    setErrorMessage('');
     setLocationMessage('');
     setFormData((data) => ({
       ...data,
@@ -114,7 +108,7 @@ const WaterForm = ({ handleFormSubmit, fountains }) => {
     positionLookup.current?.abort();
     pendingPlace.current = null;
     manualPin.current = false;
-    clearMessages();
+    setErrorMessage('');
     setLocationMessage('');
     setFormData((data) => ({
       ...data,
@@ -156,7 +150,6 @@ const WaterForm = ({ handleFormSubmit, fountains }) => {
     }
     setIsSubmitting(true);
     setErrorMessage('');
-    setSuccessMessage('');
 
     let submitterLocation;
     try {
@@ -182,15 +175,7 @@ const WaterForm = ({ handleFormSubmit, fountains }) => {
         longitude: Number(formData.longitude),
         submitterLocation,
       });
-      if (!saved) return;
-
-      startCooldown();
-      positionLookup.current?.abort();
-      manualPin.current = false;
-      pendingPlace.current = null;
-      setFormData(initialFormData);
-      setLocationMessage('');
-      setSuccessMessage('Thank you — your water stop has been added to the map.');
+      if (saved) startCooldown();
     } catch {
       setErrorMessage(
         'We could not save this location just now. Please try again in a moment.'
@@ -204,6 +189,7 @@ const WaterForm = ({ handleFormSubmit, fountains }) => {
     <section className='water-form-page'>
       <div className='water-form-card'>
         <header className='water-form-header'>
+          <img className='water-header-logo' src={waterWitchLogo} alt='' />
           <h2>Add a water stop</h2>
         </header>
 
@@ -301,7 +287,7 @@ const WaterForm = ({ handleFormSubmit, fountains }) => {
             value={formData.type}
             onChange={(type) => {
               setFormData((data) => ({ ...data, type }));
-              clearMessages();
+              setErrorMessage('');
             }}
           />
 
@@ -357,9 +343,6 @@ const WaterForm = ({ handleFormSubmit, fountains }) => {
           {errorMessage && (
             <p className='water-form-message is-error' role='alert'>{errorMessage}</p>
           )}
-          {successMessage && (
-            <p className='water-form-message is-success' role='status'>{successMessage}</p>
-          )}
 
           <div className='water-form-footer'>
             <p>Thanks for helping keep NYC hydrated.</p>
@@ -370,7 +353,6 @@ const WaterForm = ({ handleFormSubmit, fountains }) => {
           </div>
         </form>
       </div>
-      <img className='water-form-emblem' src={waterWitchPin} alt='' />
     </section>
   );
 };
